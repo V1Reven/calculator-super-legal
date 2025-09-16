@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Científica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <div class="p-6 rounded-3xl shadow-2xl bg-white dark:bg-gray-800 w-full max-w-sm mx-4">
+        <div class="text-right mb-4">
+            <div id="history" class="text-gray-500 dark:text-gray-400 text-sm h-5 overflow-hidden">0</div>
+            <div id="display" class="font-bold text-4xl h-10 overflow-hidden">0</div>
+        </div>
+
+        <div class="grid grid-cols-5 gap-3">
+            <!-- Row 1: Scientific Functions & Clear -->
+            <button class="bg-gray-200 dark:bg-gray-700 text-sm font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="sin">sin</button>
+            <button class="bg-gray-200 dark:bg-gray-700 text-sm font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="cos">cos</button>
+            <button class="bg-gray-200 dark:bg-gray-700 text-sm font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="tan">tan</button>
+            <button class="bg-gray-200 dark:bg-gray-700 text-sm font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="log">log</button>
+            <button class="col-span-1 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="clear">C</button>
+            
+            <!-- Row 2: More Scientific Functions & Operators -->
+            <button class="bg-gray-200 dark:bg-gray-700 text-sm font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="ln">ln</button>
+            <button class="bg-gray-200 dark:bg-gray-700 text-sm font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="sqrt">√</button>
+            <button class="bg-gray-200 dark:bg-gray-700 text-sm font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="^">x^y</button>
+            <button class="bg-gray-200 dark:bg-gray-700 text-sm font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="(">(</button>
+            <button class="bg-gray-200 dark:bg-gray-700 text-sm font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op=")">)</button>
+
+            <!-- Row 3: Numbers & Operators -->
+            <button class="bg-gray-300 dark:bg-gray-600 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-val="7">7</button>
+            <button class="bg-gray-300 dark:bg-gray-600 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-val="8">8</button>
+            <button class="bg-gray-300 dark:bg-gray-600 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-val="9">9</button>
+            <button class="bg-gray-200 dark:bg-gray-700 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="/">÷</button>
+            <button class="bg-gray-200 dark:bg-gray-700 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="*">×</button>
+
+            <!-- Row 4: Numbers & Operators -->
+            <button class="bg-gray-300 dark:bg-gray-600 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-val="4">4</button>
+            <button class="bg-gray-300 dark:bg-gray-600 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-val="5">5</button>
+            <button class="bg-gray-300 dark:bg-gray-600 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-val="6">6</button>
+            <button class="bg-gray-200 dark:bg-gray-700 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="-">−</button>
+            <button class="bg-gray-200 dark:bg-gray-700 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="+">+</button>
+
+            <!-- Row 5: Numbers, Decimal & Equals -->
+            <button class="bg-gray-300 dark:bg-gray-600 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-val="1">1</button>
+            <button class="bg-gray-300 dark:bg-gray-600 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-val="2">2</button>
+            <button class="bg-gray-300 dark:bg-gray-600 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-val="3">3</button>
+            <button class="bg-gray-300 dark:bg-gray-600 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-val="0">0</button>
+            <button class="bg-gray-200 dark:bg-gray-700 font-semibold rounded-xl p-4 transform active:scale-95 transition-transform" data-op=".">.</button>
+            <button class="col-span-2 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-xl p-4 transform active:scale-95 transition-transform" data-op="equals">=</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const display = document.getElementById('display');
+            const history = document.getElementById('history');
+            const buttons = document.querySelectorAll('button');
+
+            let currentExpression = '';
+            let lastResult = null;
+
+            // This function evaluates the expression safely
+            const evaluateExpression = (expr) => {
+                try {
+                    // Replace scientific function names with Math object calls
+                    expr = expr.replace(/sin\(([^)]+)\)/g, 'Math.sin(degToRad($1))');
+                    expr = expr.replace(/cos\(([^)]+)\)/g, 'Math.cos(degToRad($1))');
+                    expr = expr.replace(/tan\(([^)]+)\)/g, 'Math.tan(degToRad($1))');
+                    expr = expr.replace(/log\(([^)]+)\)/g, 'Math.log10($1)');
+                    expr = expr.replace(/ln\(([^)]+)\)/g, 'Math.log($1)');
+                    expr = expr.replace(/sqrt\(([^)]+)\)/g, 'Math.sqrt($1)');
+                    expr = expr.replace(/\^/g, '**');
+
+                    // Check for invalid characters to prevent code injection
+                    if (!/^[\d\s+\-*/%.()Math,a-z\^]+$/.test(expr)) {
+                        return 'Erro';
+                    }
+                    const result = Function(`'use strict'; return (${expr})`)();
+                    return result;
+                } catch (e) {
+                    console.error(e);
+                    return 'Erro';
+                }
+            };
+
+            const degToRad = (deg) => deg * (Math.PI / 180);
+
+            buttons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const value = button.dataset.val;
+                    const operation = button.dataset.op;
+
+                    // Handle clear operation
+                    if (operation === 'clear') {
+                        currentExpression = '';
+                        lastResult = null;
+                        display.textContent = '0';
+                        history.textContent = '0';
+                        return;
+                    }
+
+                    // Handle equals operation
+                    if (operation === 'equals') {
+                        if (currentExpression === '') {
+                            display.textContent = lastResult !== null ? lastResult : '0';
+                            return;
+                        }
+                        const result = evaluateExpression(currentExpression);
+                        if (result === 'Erro' || !isFinite(result)) {
+                             history.textContent = 'Erro de cálculo';
+                             display.textContent = 'Erro';
+                        } else {
+                             history.textContent = currentExpression + ' =';
+                             display.textContent = result;
+                             lastResult = result;
+                        }
+                        currentExpression = '';
+                        return;
+                    }
+
+                    // Handle scientific operations
+                    if (['sin', 'cos', 'tan', 'log', 'ln', 'sqrt'].includes(operation)) {
+                        currentExpression += `${operation}(`;
+                    } else if (value !== undefined) {
+                        // Handle number values
+                        currentExpression += value;
+                    } else if (operation !== undefined) {
+                        // Handle standard operators
+                        currentExpression += operation;
+                    }
+                    
+                    // Update display
+                    display.textContent = currentExpression || '0';
+                });
+            });
+
+            // Adiciona funcionalidade de teclado
+            document.addEventListener('keydown', (event) => {
+                const key = event.key;
+                let buttonToClick = null;
+
+                // Mapeia números
+                if (!isNaN(key) && key !== ' ') {
+                    buttonToClick = document.querySelector(`[data-val="${key}"]`);
+                }
+                
+                // Mapeia operadores e outras teclas
+                switch (key) {
+                    case '+':
+                    case '-':
+                    case '*':
+                    case '/':
+                        buttonToClick = document.querySelector(`[data-op="${key}"]`);
+                        break;
+                    case '.':
+                        buttonToClick = document.querySelector(`[data-op="."`);
+                        break;
+                    case 'Enter':
+                    case '=':
+                        buttonToClick = document.querySelector(`[data-op="equals"]`);
+                        break;
+                    case 'Backspace':
+                    case 'Delete':
+                    case 'Escape':
+                        buttonToClick = document.querySelector(`[data-op="clear"]`);
+                        break;
+                    case 's': // sin
+                        buttonToClick = document.querySelector(`[data-op="sin"]`);
+                        break;
+                    case 'c': // cos
+                        buttonToClick = document.querySelector(`[data-op="cos"]`);
+                        break;
+                    case 't': // tan
+                        buttonToClick = document.querySelector(`[data-op="tan"]`);
+                        break;
+                    case 'l': // log or ln, for now we will assume log
+                        buttonToClick = document.querySelector(`[data-op="log"]`);
+                        break;
+                    case 'n': // ln
+                        buttonToClick = document.querySelector(`[data-op="ln"]`);
+                        break;
+                    case '^':
+                        buttonToClick = document.querySelector(`[data-op="^"]`);
+                        break;
+                    case '(':
+                        buttonToClick = document.querySelector(`[data-op="("]`);
+                        break;
+                    case ')':
+                        buttonToClick = document.querySelector(`[data-op=")"]`);
+                        break;
+                    default:
+                        break;
+                }
+
+                if (buttonToClick) {
+                    event.preventDefault();
+                    buttonToClick.click();
+                    // Adiciona um feedback visual simples
+                    buttonToClick.classList.add('scale-95');
+                    setTimeout(() => {
+                        buttonToClick.classList.remove('scale-95');
+                    }, 100);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
